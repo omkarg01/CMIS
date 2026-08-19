@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://antern-deliverables.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://antern-deliverables.onrender.com/health"
+    }
+  ]
+}
