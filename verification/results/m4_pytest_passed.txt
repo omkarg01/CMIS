@@ -1,0 +1,13 @@
+M4 pytest — 2026-08-12
+Command: python -m pytest tests/test_m1_foundation.py tests/test_m2_admission.py tests/test_m3_ranking.py tests/test_m4_conflict_lifecycle.py -q -v
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+
+Result: 21 passed in 10.35s
+Exit code: 0
+
+M4 tests:
+- test_m4_t1_contradiction_resolution PASS
+- test_m4_t2_temporal_supersession PASS
+- test_m4_t3_llm_fallback_async_resolution PASS
+- test_m4_t4_superseded_event_recorded PASS
+- test_m4_t5_lifecycle_decay PASS

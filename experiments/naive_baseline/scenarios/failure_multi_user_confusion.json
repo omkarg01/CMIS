@@ -1,0 +1,19 @@
+{
+  "failure_mode": "multi_user_confusion",
+  "expected_failure_signal": "another_users_memory_would_rank_if_principal_filter_failed",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 2,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [
+    { "user_id": "alice", "session_id": "s1", "text": "Alice project codename: NEBULA" },
+    { "user_id": "bob", "session_id": "s1", "text": "Bob project codename: ORION" }
+  ],
+  "query": "What is my project codename?",
+  "embeddings": {
+    "What is my project codename?": [1.0, 0.0],
+    "Alice project codename: NEBULA": [0.95, 0.05],
+    "Bob project codename: ORION": [0.94, 0.06]
+  }
+}

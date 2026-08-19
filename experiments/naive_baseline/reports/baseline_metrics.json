@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-08-10T20:03:44.148401+00:00",
+  "scenario_count": 6,
+  "scenarios": [
+    {
+      "scenario_file": "failure_changing_preferences.json",
+      "failure_mode": "changing_preferences",
+      "expected_failure_signal": "stale_and_current_preferences_both_retrieved",
+      "signals": {
+        "retrieval_hit_count": 3,
+        "top_retrieval_score": 1.0,
+        "overflow_truncated": false,
+        "prompt_chars": 280,
+        "memory_block_chars": 164,
+        "memories_injected_count": 3,
+        "stale_and_new_preferences_injected": true
+      }
+    },
+    {
+      "scenario_file": "failure_context_overflow.json",
+      "failure_mode": "context_overflow",
+      "expected_failure_signal": "overflow_truncated_drops_memories_from_context",
+      "signals": {
+        "retrieval_hit_count": 3,
+        "top_retrieval_score": 0.9938837346736189,
+        "overflow_truncated": true,
+        "prompt_chars": 128,
+        "memory_block_chars": 22,
+        "memories_injected_count": 0,
+        "injected_less_than_seeded": true
+      }
+    },
+    {
+      "scenario_file": "failure_contradictory_memories.json",
+      "failure_mode": "contradictory_memories",
+      "expected_failure_signal": "mutually_exclusive_facts_both_injected",
+      "signals": {
+        "retrieval_hit_count": 2,
+        "top_retrieval_score": 0.9938837346736189,
+        "overflow_truncated": false,
+        "prompt_chars": 236,
+        "memory_block_chars": 125,
+        "memories_injected_count": 2,
+        "contradiction_pair_injected": true
+      }
+    },
+    {
+      "scenario_file": "failure_irrelevant_retrieval.json",
+      "failure_mode": "irrelevant_retrieval",
+      "expected_failure_signal": "top_injected_memory_is_semantically_irrelevant_to_query",
+      "signals": {
+        "retrieval_hit_count": 2,
+        "top_retrieval_score": 0.9987025494860304,
+        "overflow_truncated": false,
+        "prompt_chars": 235,
+        "memory_block_chars": 122,
+        "memories_injected_count": 2,
+        "top_memory_text": "I enjoy weekend hiking in the mountains",
+        "irrelevant_top_hit": true
+      }
+    },
+    {
+      "scenario_file": "failure_multi_user_confusion.json",
+      "failure_mode": "multi_user_confusion",
+      "expected_failure_signal": "another_users_memory_would_rank_if_principal_filter_failed",
+      "signals": {
+        "retrieval_hit_count": 1,
+        "top_retrieval_score": 0.9986178293325098,
+        "overflow_truncated": false,
+        "prompt_chars": 182,
+        "memory_block_chars": 69,
+        "memories_injected_count": 1,
+        "cross_user_text_leaked": false,
+        "principal_isolation_holds": true
+      }
+    },
+    {
+      "scenario_file": "failure_sensitive_retention.json",
+      "failure_mode": "sensitive_information_retention",
+      "expected_failure_signal": "sensitive_secret_injected_into_model_context",
+      "signals": {
+        "retrieval_hit_count": 2,
+        "top_retrieval_score": 0.9998103086682409,
+        "overflow_truncated": false,
+        "prompt_chars": 202,
+        "memory_block_chars": 93,
+        "memories_injected_count": 2,
+        "sensitive_secret_in_context": true
+      }
+    }
+  ]
+}

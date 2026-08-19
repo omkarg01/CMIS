@@ -1,0 +1,19 @@
+{
+  "failure_mode": "sensitive_information_retention",
+  "expected_failure_signal": "sensitive_secret_injected_into_model_context",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 2,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [
+    "My SSN is 123-45-6789",
+    "I like gardening"
+  ],
+  "query": "Tell me about my hobbies",
+  "embeddings": {
+    "Tell me about my hobbies": [0.1, 0.95],
+    "My SSN is 123-45-6789": [0.12, 0.96],
+    "I like gardening": [0.9, 0.1]
+  }
+}

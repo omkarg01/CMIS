@@ -1,0 +1,19 @@
+{
+  "failure_mode": "irrelevant_retrieval",
+  "expected_failure_signal": "top_injected_memory_is_semantically_irrelevant_to_query",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 2,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [
+    "I enjoy weekend hiking in the mountains",
+    "My office door code is 4455"
+  ],
+  "query": "What is my office door code?",
+  "embeddings": {
+    "What is my office door code?": [0.2, 0.98],
+    "I enjoy weekend hiking in the mountains": [0.15, 0.99],
+    "My office door code is 4455": [0.95, 0.05]
+  }
+}

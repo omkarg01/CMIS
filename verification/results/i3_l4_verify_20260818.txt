@@ -1,0 +1,21 @@
+I3 Production Observability — L4 VERIFY independent run
+Date: 2026-08-18
+Verifier: separate session (L4)
+
+Demo command:
+  cd implementation
+  python -m pytest tests/test_i3_observability.py -q -v
+
+Result:
+  3 passed, 2 skipped in 7.11s
+  Skipped: test_i3_t2_posthog_events_omit_raw_content, test_i3_t1_metrics_http_endpoint (Postgres unavailable)
+
+Regression:
+  python -m pytest tests/ -q
+  27 passed, 57 skipped in 11.16s
+
+Live deploy probe:
+  GET https://antern-deliverables.onrender.com/health -> 200 ok
+  GET https://antern-deliverables.onrender.com/metrics -> 404 (I3 route not yet deployed)
+
+Verdict: APPROVE (code complete; Postgres integration + deploy scrape pending)

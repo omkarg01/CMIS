@@ -1,0 +1,24 @@
+L4 independent VERIFY — 2026-08-13
+Verdict: G5 APPROVE — I4 hybrid retrieval closed
+
+Independent run: 45 passed in 61.03s, exit 0
+I4 slice: 5 passed in 6.11s, exit 0
+
+I4 gate evidence — BUILD 2026-08-13
+Command: python -m pytest tests/ -q
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+
+45 passed in 61.03s
+Exit code: 0
+
+Migration evidence:
+  schema_migrations: 001_initial.sql, 002_bge_384.sql, 003_fts_bm25.sql
+  memory.content_tsv: tsvector
+  index: memory_content_tsv_idx (GIN)
+
+I4 acceptance:
+I4-T1 fuzzy admission vegeterian — PASS
+I4-T2 hybrid Mubai→Mumbai — PASS
+I4-T3 restaurant vegetarian rerank — PASS
+I4-T4 full pytest regression — PASS
+I4-T5 scenarios documented — PASS

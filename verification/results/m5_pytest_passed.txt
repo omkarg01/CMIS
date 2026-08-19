@@ -1,0 +1,16 @@
+M5 pytest — 2026-08-12
+Command: python -m pytest tests/ -q -v
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+
+Result: 27 passed in 8.61s
+Exit code: 0
+
+M5 tests:
+- test_m5_t1_adversarial_cross_tenant_isolation PASS
+- test_m5_t2_gdpr_hard_delete PASS
+- test_m5_t3_provenance_audit_trail PASS
+- test_m5_t4_error_semantics PASS
+- test_m5_t5_metrics_accuracy PASS
+- test_m5_rate_limit_enforced PASS
+
+Full suite: M1(6) + M2(5) + M3(5) + M4(5) + M5(6) = 27

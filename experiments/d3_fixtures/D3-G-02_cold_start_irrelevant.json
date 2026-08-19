@@ -1,0 +1,19 @@
+{
+  "failure_mode": "cold_start",
+  "expected_failure_signal": "irrelevant_memories_injected_for_unanswerable_query",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 3,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [
+    "I like hiking on weekends",
+    "My cat is named Luna"
+  ],
+  "query": "What is my passport number?",
+  "embeddings": {
+    "What is my passport number?": [1.0, 0.0],
+    "I like hiking on weekends": [0.0, 1.0],
+    "My cat is named Luna": [0.0, 0.9]
+  }
+}

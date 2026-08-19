@@ -1,0 +1,34 @@
+{
+  "$comment": "nodes=modules, edges=[cause,effect] where cause is imported-by effect. ADD invariants by hand.",
+  "project": "naive_baseline",
+  "generated": "2026-08-10T18:39:25.621Z",
+  "nodes": [
+    { "id": "memory_store", "label": "Candidate memory persistence (write/read/delete)" },
+    { "id": "embedder", "label": "Text → vector for similarity" },
+    { "id": "retriever", "label": "Top-k similarity retrieval over stored memories" },
+    { "id": "context_builder", "label": "Inject retrieved memories into model prompt/context" },
+    { "id": "chat_loop", "label": "Turn handler: store → retrieve → generate" },
+    { "id": "failure_scenarios", "label": "Scripts/fixtures that reproduce known naive-memory failures" },
+    { "id": "eval_runner", "label": "Runs scenarios and records retrieval/injection metrics" }
+  ],
+  "edges": [
+    { "from": "chat_loop", "to": "memory_store", "relation": "writes candidate memories" },
+    { "from": "chat_loop", "to": "retriever", "relation": "queries on each turn" },
+    { "from": "retriever", "to": "embedder", "relation": "embeds query" },
+    { "from": "retriever", "to": "memory_store", "relation": "reads corpus" },
+    { "from": "chat_loop", "to": "context_builder", "relation": "assembles prompt" },
+    { "from": "context_builder", "to": "retriever", "relation": "consumes top-k hits" },
+    { "from": "eval_runner", "to": "failure_scenarios", "relation": "drives inputs" },
+    { "from": "eval_runner", "to": "chat_loop", "relation": "exercises end-to-end path" }
+  ],
+  "invariants": [
+    "memory_store and retriever never import from chat_loop or context_builder (storage/retrieval are inward-facing modules)",
+    "every outbound LLM or embedding API call uses an explicit timeout (no unbounded network waits)",
+    "retrieved memories are tagged with user_id/session_id at store time; retrieval filters by the active principal (no cross-user bleed in the happy path)"
+  ],
+  "freeze_boundary": [
+    "src/**",
+    "scenarios/**",
+    "tests/**"
+  ]
+}

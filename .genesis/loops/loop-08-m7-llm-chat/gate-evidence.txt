@@ -1,0 +1,20 @@
+L4 independent VERIFY — 2026-08-14
+Verdict: G5 APPROVE — M7 LLM chat closed
+
+Independent run: 59 passed in 7.63s, exit 0
+M7 slice: 4 passed in 1.59s, exit 0
+
+M7 gate evidence — BUILD 2026-08-14
+Command: python -m pytest tests/test_m7_chat.py -q
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+CMIS_LLM_PROVIDER=mock
+
+4 passed in 1.59s
+Exit code: 0
+
+M7 acceptance:
+M7-T1 chat cites injected memories — PASS
+M7-T2 abstention explicit behavior — PASS
+M7-T3 F-01 no PII leak — PASS
+chat requires auth — PASS
+full regression 59/59 — PASS

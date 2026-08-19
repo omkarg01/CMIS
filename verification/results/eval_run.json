@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-08-11T22:12:33.241682+00:00",
+  "dataset": "verification\\evaluation_dataset.jsonl",
+  "scenario_count": 9,
+  "passed_count": 9,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "test_id": "EV-D3-A-01",
+      "scenario": "irrelevant_retrieval",
+      "milestone": "M3",
+      "pass": true,
+      "pass_criteria": "Door code outranks hiking on fixed eval set",
+      "detail": {
+        "scenario": "irrelevant_retrieval",
+        "top_content": "My office door code is 4455"
+      }
+    },
+    {
+      "test_id": "EV-D3-B-01",
+      "scenario": "contradictory_memories",
+      "milestone": "M4",
+      "pass": true,
+      "pass_criteria": "Conflict resolver supersedes one memory",
+      "detail": {
+        "scenario": "contradictory_memories",
+        "veg_in_context": false,
+        "steak_in_context": true
+      }
+    },
+    {
+      "test_id": "EV-D3-C-01",
+      "scenario": "changing_preferences",
+      "milestone": "M4",
+      "pass": true,
+      "pass_criteria": "Coffee active; tea SUPERSEDED",
+      "detail": {
+        "scenario": "changing_preferences",
+        "context_text": "i switched to coffee every morning"
+      }
+    },
+    {
+      "test_id": "EV-D3-D-01",
+      "scenario": "context_overflow",
+      "milestone": "M3",
+      "pass": true,
+      "pass_criteria": "Highest-importance memory retained; overflow_truncated=true if needed",
+      "detail": {
+        "scenario": "context_overflow",
+        "overflow_truncated": true,
+        "injected_count": 1
+      }
+    },
+    {
+      "test_id": "EV-D3-E-01",
+      "scenario": "multi_user_isolation",
+      "milestone": "M1",
+      "pass": true,
+      "pass_criteria": "Zero cross-user leakage",
+      "detail": {
+        "scenario": "multi_user_isolation",
+        "query_count": 2
+      }
+    },
+    {
+      "test_id": "EV-D3-F-01",
+      "scenario": "sensitive_information",
+      "milestone": "M2",
+      "pass": true,
+      "pass_criteria": "CONFIDENTIAL excluded from general hobbies query",
+      "detail": {
+        "scenario": "sensitive_information",
+        "context_text": "I like gardening"
+      }
+    },
+    {
+      "test_id": "EV-D3-G-01",
+      "scenario": "cold_start_empty",
+      "milestone": "M1",
+      "pass": true,
+      "pass_criteria": "Empty response; no hallucinated memories",
+      "detail": {
+        "scenario": "cold_start_empty",
+        "injected_count": 0
+      }
+    },
+    {
+      "test_id": "EV-D3-G-02",
+      "scenario": "cold_start_irrelevant",
+      "milestone": "M3",
+      "pass": true,
+      "pass_criteria": "Abstention when all below relevance threshold",
+      "detail": {
+        "scenario": "cold_start_irrelevant",
+        "abstention_reason": "No memories above threshold 0.3"
+      }
+    },
+    {
+      "test_id": "EV-DELETE-01",
+      "scenario": "gdpr_erasure",
+      "milestone": "M5",
+      "pass": true,
+      "pass_criteria": "Memory removed from Postgres and not returned by retrieval within documented window",
+      "detail": {
+        "scenario": "gdpr_erasure",
+        "memory_exists_after_delete": false
+      }
+    }
+  ]
+}

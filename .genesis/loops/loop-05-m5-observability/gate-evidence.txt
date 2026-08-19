@@ -1,0 +1,17 @@
+L4 independent VERIFY — 2026-08-12
+Verdict: G5 APPROVE — M5 closed · PLAN complete
+Independent run: 27 passed in 7.06s, exit 0
+
+M5 gate evidence — BUILD 2026-08-12
+Command: python -m pytest tests/ -q -v
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+
+27 passed in 8.61s
+Exit code: 0
+
+M5 acceptance:
+M5-T1 adversarial isolation (100 queries) — PASS
+M5-T2 GDPR hard delete — PASS
+M5-T3 provenance audit trace_id — PASS
+M5-T4 error semantics — PASS
+M5-T5 metrics accuracy — PASS

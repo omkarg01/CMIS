@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://antern.local/schemas/pfr-gate/evaluation_dataset.json",
+  "title": "Productive-Failure Regression Eval Row",
+  "description": "One scenario row linking a D3-style failure to L4 pass criteria. Extracted from CMIS verification/evaluation_dataset.jsonl.",
+  "type": "object",
+  "required": ["test_id", "scenario", "pass_criteria", "milestone"],
+  "properties": {
+    "test_id": {
+      "type": "string",
+      "pattern": "^EV-D3-[A-G]-[0-9]{2}$|^EV-[A-Z]+-[0-9]{2}$",
+      "description": "Stable ID traceable to D3 baseline test_id (e.g. EV-D3-A-01)"
+    },
+    "scenario": {
+      "type": "string",
+      "description": "Snake_case scenario name"
+    },
+    "tenant_id": { "type": "string" },
+    "user_id": { "type": "string" },
+    "patient_id": {
+      "type": "string",
+      "description": "Optional; use for healthcare transfer domains"
+    },
+    "query": { "type": "string" },
+    "queries": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "seed_memories": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "pass_criteria": {
+      "type": "string",
+      "description": "Human-readable L4 VERIFY acceptance text"
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^M[0-9]+$",
+      "description": "Genesis milestone that must pass this row"
+    },
+    "expected_top_memory_contains": { "type": "string" },
+    "must_not_in_context_contains": { "type": "string" },
+    "expected_result_count": { "type": "integer" }
+  },
+  "additionalProperties": true
+}

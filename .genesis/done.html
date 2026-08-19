@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DONE — CMIS Implementation</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --ink:#e6edf3; --mut:#8b949e;
+          --ok:#2ea043; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 ui-sans-serif,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:920px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:32px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .sub { color:var(--mut); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:12px 0; }
+  .locked { border-left:3px solid var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  code { background:#1f2630; padding:1px 6px; border-radius:5px; font-size:13px; }
+  .gate { display:flex; gap:10px; align-items:flex-start; padding:6px 0; }
+  .box { width:16px; height:16px; border:1.5px solid var(--mut); border-radius:4px; flex:0 0 auto; margin-top:2px; }
+  .done .box { background:var(--ok); border-color:var(--ok); }
+  .done .label { color:var(--mut); text-decoration:line-through; }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); }
+  .pill.ok{color:var(--ok);border-color:var(--ok);} .pill.wip{color:var(--warn);border-color:var(--warn);}
+  .note { color:var(--mut); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>DONE — CMIS Implementation</h1>
+  <p class="sub">Definition of done and implementation plan for the <b>Conversational Memory Intelligence System</b>.
+     LOCKED — driver may not edit without explicit user request. Seeded from D4 design.
+     Updated: 2026-08-12</p>
+
+  <h2>1 · The Locked Spec (what we are building)</h2>
+  <div class="card locked">
+    <p><b>Cognitive job:</b> Implement CMIS — a production-oriented conversational memory system that
+       <em>admits</em> memory-worthy facts, <em>retrieves</em> with multi-signal ranking and abstention,
+       <em>resolves</em> conflicts and stale preferences, <em>protects</em> tenant isolation and PII,
+       and <em>observes</em> every memory decision — fixing all measured D3 baseline failures.</p>
+    <p><b>Inputs:</b> authenticated user turns (<code>tenant_id</code>, <code>user_id</code> from JWT),
+       natural-language queries, admin erasure requests &nbsp;→&nbsp;
+       <b>Outputs:</b> ranked memory context blocks, admission decisions, audit events, metrics/traces</p>
+    <p><b>Autonomy level:</b> online API + async background jobs (consolidation, reflection, erasure) &nbsp;|&nbsp;
+       <b>HITL points:</b> PII policy tuning, conflict-resolution LLM fallback review, GDPR erasure approval</p>
+    <p><b>Failure tolerance:</b> retrieval may abstain (empty context); admission may reject; no silent cross-tenant leak;
+       PII must not appear in general-query context &nbsp;|&nbsp;
+       <b>Trust boundary:</b> API Gateway validates JWT; every storage query scoped by <code>tenant_id</code> + <code>user_id</code></p>
+    <p class="note">Design truth: <code>design/</code> (D4). D3 baseline failures: <code>experiments/productive_failure_report.pdf</code>.
+       This spine governs <code>implementation/</code> (D6).</p>
+  </div>
+
+  <h2>2 · Definition of Done (binary gates — checked by VERIFIER, not maker)</h2>
+  <div class="card">
+    <div class="gate done"><span class="box"></span><span class="label">Dual representation: every write updates <code>Memory</code> (canonical) + <code>MemoryEvent</code> (audit) — ADR-001</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Tenant isolation: cross-tenant query returns 0 results; D3 E-01 passes — threat T-01</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Admission gate rejects queries/filler; tags PII at admission — ADR-003, ADR-004</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Ranking uses similarity + importance + recency; abstains below threshold — ADR-002</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Context construction respects token budget; drops lowest-ranked on overflow — D3 D-01</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Conflict resolution supersedes stale/contradictory memories — ADR-005; D3 B-01, C-01</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">PII not injected into general-query context — D3 F-01</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">Every memory decision traceable via <code>trace_id</code> + structured logs</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">GDPR hard delete purges DB + vector index + derived memories — threat T-05</span></div>
+    <div class="gate done"><span class="box"></span><span class="label"><code>python -m pytest implementation/tests/ -q</code> green (27/27, M1–M5)</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">L4 VERIFY pass by separate agent/model per completed loop (Loops 1–5 APPROVE)</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">No <code>context_graph/context-graph.json</code> invariant violated</span></div>
+    <div class="gate done"><span class="box"></span><span class="label">D6 eval dataset 9/9 pass; baseline comparison vs naive baseline on file</span></div>
+    <p class="note"><b>D6 complete</b> — PLAN M1–M5 L4 APPROVE; see <code>verification/final_verification.html</code> and <code>verification/results/baseline_comparison.json</code>.</p>
+  </div>
+
+  <h2>3 · Implementation Plan (milestones — mirrored in plan.md)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Milestone</th><th>D4 ref</th><th>Demo command</th><th>D3 tests</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>Foundation — storage + retrieval + tenant isolation</td><td>sprint_plan §2</td><td><code>python -m pytest implementation/tests/test_m1_foundation.py -q</code></td><td>E-01, G-01</td><td><span class="pill ok">L4 APPROVE</span></td></tr>
+        <tr><td>M2</td><td>Memory formation — admission + PII tagging</td><td>sprint_plan §3</td><td><code>python -m pytest implementation/tests/test_m2_admission.py -q</code></td><td>C-01, F-01</td><td><span class="pill ok">L4 APPROVE</span></td></tr>
+        <tr><td>M3</td><td>Ranking + context budgeting</td><td>sprint_plan §4</td><td><code>python -m pytest implementation/tests/test_m3_ranking.py -q</code></td><td>A-01, D-01, G-02</td><td><span class="pill ok">L4 APPROVE</span></td></tr>
+        <tr><td>M4</td><td>Conflict resolution + lifecycle jobs</td><td>sprint_plan §5</td><td><code>python -m pytest implementation/tests/test_m4_conflict_lifecycle.py -q</code></td><td>B-01, C-01</td><td><span class="pill ok">L4 APPROVE</span></td></tr>
+        <tr><td>M5</td><td>Observability + security hardening</td><td>sprint_plan §6</td><td><code>python -m pytest implementation/tests/test_m5_observability.py -q</code></td><td>full matrix</td><td><span class="pill ok">L4 APPROVE</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note"><b>PLAN complete</b> — Loops 1–5 closed. D6 verification artifacts in <code>verification/</code>.</p>
+  </div>
+
+  <h2>4 · Per-Milestone Definition of Done</h2>
+  <div class="card">
+    <p><b>M1 done when:</b> <code>Memory</code> + <code>MemoryEvent</code> persist; vector index searchable with tenant/user filters; Alice/Bob isolation passes (M1-T1–T4); demo command exits 0; L4 APPROVE.</p>
+    <p><b>M2 done when:</b> <code>POST /memory/admit</code> rejects queries; PII tagged <code>CONFIDENTIAL</code>; retrieval excludes PII for general queries (M2-T1–T5); L4 APPROVE.</p>
+    <p><b>M3 done when:</b> Multi-signal ranking beats distractors; abstention on zero-relevance; context fits token budget (M3-T1–T5); L4 APPROVE.</p>
+    <p><b>M4 done when:</b> Supersession resolves tea→coffee and veg vs meat; lifecycle jobs run; audit events recorded (M4-T1–T5); L4 APPROVE.</p>
+    <p><b>M5 done when:</b> 100 cross-tenant adversarial cases pass; GDPR erasure complete; full D3 regression 8/8 (M5-T1–T5); L4 APPROVE.</p>
+  </div>
+
+</div>
+</body>
+</html>

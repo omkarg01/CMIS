@@ -1,0 +1,53 @@
+L4 independent VERIFY — M5 Observability + Security Hardening
+Date: 2026-08-12
+Checker: independent session (L4)
+
+## Setup
+docker compose -f implementation/docker-compose.yml up -d
+  → Container cmis-postgres Running
+
+python implementation/scripts/migrate.py
+  → Schema already exists — skipping migrations.
+  → Migrations complete.
+
+## Demo command (full suite per L4 packet)
+python -m pytest implementation/tests/ -q -v
+
+## Output
+collected 27 items
+
+tests/test_m1_foundation.py ......                                       [ 22%]
+tests/test_m2_admission.py .....                                         [ 40%]
+tests/test_m3_ranking.py .....                                           [ 59%]
+tests/test_m4_conflict_lifecycle.py .....                                [ 77%]
+tests/test_m5_observability.py ......                                    [100%]
+
+============================== 27 passed in 7.06s ==============================
+
+Exit code: 0
+
+## M5 test → criterion mapping
+| Test | Criterion | Result |
+|------|-----------|--------|
+| test_m5_t1_adversarial_cross_tenant_isolation | M5-T1, T-01, AC-3 | PASS |
+| test_m5_t2_gdpr_hard_delete | M5-T2, T-05, AC-4 | PASS |
+| test_m5_t3_provenance_audit_trail | M5-T3, ADR-001 | PASS |
+| test_m5_t4_error_semantics | M5-T4, API §7.2 | PASS |
+| test_m5_t5_metrics_accuracy | M5-T5 | PASS |
+| test_m5_rate_limit_enforced | bonus | PASS |
+
+## Full regression (M1–M4)
+21/21 passed — no regression
+
+## Invariant review (M5 scope)
+| ID | Check | Verdict |
+|----|-------|---------|
+| INV-01 | 100 adversarial cross-tenant queries → 0 foreign hits | PASS |
+| INV-02 | audit events carry trace_id on CREATED/RETRIEVED | PASS |
+| GDPR | hard delete removes memory, events, embedding count → 0 | PASS |
+
+## Lint (informational)
+ruff: pre-existing style issues — non-blocking
+
+## Verdict
+G5: APPROVE — M5 milestone closed — CMIS PLAN M1–M5 complete

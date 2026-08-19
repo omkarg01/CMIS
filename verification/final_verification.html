@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>CMIS Final Verification Report (D6)</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; max-width: 900px; margin: 2rem auto; line-height: 1.5; }
+  h1 { border-bottom: 2px solid #333; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th { background: #f0f0f0; }
+  .ok { color: #0a0; font-weight: bold; }
+  pre { background: #f6f8fa; padding: 12px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>CMIS Final Verification Report</h1>
+<p><b>Project:</b> Conversational Memory Intelligence System (D6)<br/>
+<b>Generated:</b> 2026-08-11 22:14 UTC<br/>
+<b>Verifier:</b> Independent L4 sessions + D6 eval harness</p>
+
+<h2>1. Executive summary</h2>
+<ul>
+  <li><span class="ok">PLAN M1–M5 complete</span> — all loops L4 APPROVE</li>
+  <li><span class="ok">Pytest suite: 27/27 passed</span></li>
+  <li><span class="ok">Evaluation dataset: 9/9 passed</span></li>
+  <li>Naive baseline: 4 of 6 comparable scenarios reproduce D3 failures</li>
+  <li>CMIS fixes: 7 D3 failure modes vs naive baseline</li>
+</ul>
+
+<h2>2. Milestone L4 verification</h2>
+<table>
+  <tr><th>Milestone</th><th>L4</th><th>Tests</th></tr>
+  <tr><td>M1 Foundation</td><td>L4 APPROVE</td><td>6 tests</td></tr><tr><td>M2 Admission + PII</td><td>L4 APPROVE</td><td>5 tests</td></tr><tr><td>M3 Ranking + Context</td><td>L4 APPROVE</td><td>5 tests</td></tr><tr><td>M4 Conflict + Lifecycle</td><td>L4 APPROVE</td><td>5 tests</td></tr><tr><td>M5 Observability + Security</td><td>L4 APPROVE</td><td>6 tests</td></tr>
+</table>
+
+<h2>3. Full pytest evidence</h2>
+<pre>﻿...........................                                              [100%]
+27 passed in 10.97s</pre>
+
+<h2>4. D3 evaluation vs naive baseline</h2>
+<table>
+  <tr><th>Test ID</th><th>Scenario</th><th>CMIS</th><th>Naive baseline</th><th>CMIS fixes D3?</th></tr>
+  <tr><td>EV-D3-A-01</td><td>irrelevant_retrieval</td><td>PASS</td><td>reproduced failure</td><td>yes</td></tr>
+<tr><td>EV-D3-B-01</td><td>contradictory_memories</td><td>PASS</td><td>reproduced failure</td><td>yes</td></tr>
+<tr><td>EV-D3-C-01</td><td>changing_preferences</td><td>PASS</td><td>reproduced failure</td><td>yes</td></tr>
+<tr><td>EV-D3-D-01</td><td>context_overflow</td><td>PASS</td><td>no failure</td><td>no</td></tr>
+<tr><td>EV-D3-E-01</td><td>multi_user_isolation</td><td>PASS</td><td>no failure</td><td>no</td></tr>
+<tr><td>EV-D3-F-01</td><td>sensitive_information</td><td>PASS</td><td>reproduced failure</td><td>yes</td></tr>
+<tr><td>EV-D3-G-01</td><td>cold_start_empty</td><td>PASS</td><td>n/a</td><td>yes</td></tr>
+<tr><td>EV-D3-G-02</td><td>cold_start_irrelevant</td><td>PASS</td><td>n/a</td><td>yes</td></tr>
+<tr><td>EV-DELETE-01</td><td>gdpr_erasure</td><td>PASS</td><td>n/a</td><td>yes</td></tr>
+
+</table>
+
+<h2>5. Security verification</h2>
+<ul>
+  <li>Tenant isolation: M1 + M5 (100 adversarial queries) — PASS</li>
+  <li>PII layered defense (admit / retrieve / context) — PASS</li>
+  <li>GDPR hard delete — PASS</li>
+  <li>Provenance audit (trace_id on CREATED/RETRIEVED) — PASS</li>
+</ul>
+<p>Detail: <code>verification/security_report.md</code> v0.5</p>
+
+<h2>6. Residual risks</h2>
+<ul>
+  <li>Deterministic embedder — not production-grade</li>
+  <li>CMISGateway in-process — HTTP/OpenAPI wrapper deferred</li>
+  <li>JWT enforcement at HTTP boundary not wired</li>
+</ul>
+
+<h2>7. Artifact index</h2>
+<ul>
+  <li><code>verification/results/eval_run.json</code></li>
+  <li><code>verification/results/baseline_comparison.json</code></li>
+  <li><code>verification/results/naive_baseline_metrics.json</code></li>
+  <li><code>verification/results/d6_full_pytest_20260812.txt</code></li>
+  <li><code>verification/results/m*_l4_verify_20260812.txt</code></li>
+  <li><code>.genesis/loops/loop-0*/verify-summary.md</code></li>
+</ul>
+
+<p><i>Export to PDF: print this page to PDF or run with fpdf2 if installed.</i></p>
+</body>
+</html>

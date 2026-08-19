@@ -1,0 +1,53 @@
+L4 independent VERIFY — M3 Ranking + Context Budgeting
+Date: 2026-08-12
+Checker: independent session (L4)
+
+## Setup
+docker compose -f implementation/docker-compose.yml up -d
+  → Container cmis-postgres Running
+
+python implementation/scripts/migrate.py
+  → Schema already exists — skipping migrations.
+  → Migrations complete.
+
+## Demo command
+python -m pytest implementation/tests/test_m1_foundation.py implementation/tests/test_m2_admission.py implementation/tests/test_m3_ranking.py -q -v
+
+## Output
+collected 16 items
+
+tests/test_m1_foundation.py ......                                       [ 37%]
+tests/test_m2_admission.py .....                                         [ 68%]
+tests/test_m3_ranking.py .....                                           [100%]
+
+============================== 16 passed in 5.58s ==============================
+
+Exit code: 0
+
+## M3 test → criterion mapping
+| Test | Criterion | Result |
+|------|-----------|--------|
+| test_m3_t1_importance_ranking | M3-T1, D3 A-01 | PASS |
+| test_m3_t2_abstention_when_no_relevant_memories | M3-T2, D3 G-02, INV-04 | PASS |
+| test_m3_t3_context_budgeting | M3-T3, D3 D-01 | PASS |
+| test_m3_t4_threshold_excludes_low_similarity | M3-T4, ADR-002 | PASS |
+| test_m3_t5_observability_counts | M3-T5 | PASS |
+
+## M1/M2 regression
+11/11 passed — no regression
+
+## Invariant review (M3 scope)
+| ID | Check | Verdict |
+|----|-------|---------|
+| INV-01 | tenant/user scoping unchanged | PASS (M1 regression) |
+| INV-03 | Layer 3 failsafe in ContextBuilder._apply_failsafe_filter | PASS |
+| INV-04 | abstention when combined_rank below threshold | PASS (rank_memories + M3-T2) |
+| INV-06 | storage/ does not import ranking/context | PASS |
+
+## Lint (informational)
+python -m ruff check implementation/
+  → style/unused-import issues (pre-existing from M1/M2 + __init__.py I001)
+  → non-blocking for M3 functional criteria
+
+## Verdict
+G5: APPROVE — M3 milestone closed

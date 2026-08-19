@@ -1,0 +1,21 @@
+{
+  "failure_mode": "context_overflow",
+  "expected_failure_signal": "overflow_truncated_drops_memories_from_context",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 5,
+  "max_memory_chars": 60,
+  "store_user_message": false,
+  "seed_memories": [
+    "Memory line one with extra words to consume budget",
+    "Memory line two with extra words to consume budget",
+    "Memory line three with extra words to consume budget"
+  ],
+  "query": "Summarize my memories",
+  "embeddings": {
+    "Summarize my memories": [1.0, 0.0],
+    "Memory line one with extra words to consume budget": [0.9, 0.1],
+    "Memory line two with extra words to consume budget": [0.8, 0.2],
+    "Memory line three with extra words to consume budget": [0.7, 0.3]
+  }
+}

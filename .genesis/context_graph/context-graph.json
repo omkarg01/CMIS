@@ -1,0 +1,57 @@
+{
+  "$comment": "CMIS context graph — nodes=modules, edges=data/control flow. Invariants are health rules.",
+  "project": "cmis",
+  "generated": "2026-08-12T00:00:00Z",
+  "design_source": "design/system_design.md",
+  "nodes": [
+    { "id": "api_gateway", "label": "JWT validation, tenant_id/user_id extraction, rate limit" },
+    { "id": "formation", "label": "Memory extraction + admission gate" },
+    { "id": "privacy", "label": "PII detection and sensitivity tagging" },
+    { "id": "storage", "label": "Postgres: Memory canonical state + MemoryEvent audit log + pgvector embedding column" },
+    { "id": "vector_index", "label": "pgvector cosine search on Memory.embedding with SQL metadata filters (tenant_id, user_id)" },
+    { "id": "retrieval", "label": "Candidate retrieval + post-filter" },
+    { "id": "ranking", "label": "Multi-signal rank + relevance threshold abstention" },
+    { "id": "context", "label": "Token-budget context construction" },
+    { "id": "conflict", "label": "Conflict detection and supersession" },
+    { "id": "lifecycle", "label": "Background consolidation, decay, reflection, erasure" },
+    { "id": "observability", "label": "trace_id, structured logs, metrics, audit API" }
+  ],
+  "edges": [
+    { "from": "api_gateway", "to": "formation", "relation": "authenticated admit requests" },
+    { "from": "formation", "to": "privacy", "relation": "PII scan before persist" },
+    { "from": "formation", "to": "conflict", "relation": "conflict check on admit" },
+    { "from": "formation", "to": "storage", "relation": "write Memory + MemoryEvent + embedding in one transaction" },
+    { "from": "api_gateway", "to": "retrieval", "relation": "authenticated retrieve requests" },
+    { "from": "retrieval", "to": "vector_index", "relation": "semantic search" },
+    { "from": "retrieval", "to": "storage", "relation": "hydrate candidates" },
+    { "from": "retrieval", "to": "ranking", "relation": "filtered candidates" },
+    { "from": "ranking", "to": "context", "relation": "ranked memories" },
+    { "from": "context", "to": "privacy", "relation": "failsafe PII scan" },
+    { "from": "lifecycle", "to": "formation", "relation": "reflection routes through admission" },
+    { "from": "lifecycle", "to": "storage", "relation": "status transitions" },
+    { "from": "formation", "to": "observability", "relation": "admission spans" },
+    { "from": "retrieval", "to": "observability", "relation": "retrieval spans" }
+  ],
+  "invariants": [
+    "INV-01 TENANT ISOLATION: every storage and vector query MUST include tenant_id AND user_id filters; cross-tenant result count MUST be zero (D3 E-01, threat T-01)",
+    "INV-02 DUAL REPRESENTATION: every Memory write MUST append a corresponding MemoryEvent; canonical state in Memory, historical evidence in MemoryEvent (ADR-001)",
+    "INV-03 PII LAYERED DEFENSE: memories with sensitivity_level=CONFIDENTIAL MUST NOT appear in general-query context blocks (ADR-004, D3 F-01)",
+    "INV-04 ABSTENTION: if all candidates fall below combined_rank threshold, retrieval MUST return empty context with explicit abstention reason (ADR-002, D3 G-02)",
+    "INV-05 SUPERSESSION: at most one ACTIVE memory per supersession chain for the same semantic topic when deterministic conflict rules fire (ADR-005)",
+    "INV-06 DEPENDENCY DIRECTION: storage and vector_index never import from context or ranking (inward-facing persistence)"
+  ],
+  "freeze_boundary": [
+    "implementation/src/**",
+    "implementation/tests/**"
+  ],
+  "d3_regression": {
+    "A-01": "ranking",
+    "B-01": "conflict",
+    "C-01": "conflict",
+    "D-01": "context",
+    "E-01": "storage",
+    "F-01": "privacy",
+    "G-01": "retrieval",
+    "G-02": "ranking"
+  }
+}

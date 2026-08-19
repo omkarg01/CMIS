@@ -1,0 +1,11 @@
+# CURRENT
+- active_loop: NONE
+- target: —
+- iteration: 0
+- last_gate: G5 (L4 APPROVE — M5)
+- last_action: All milestones M1–M5 L4-approved; naive baseline PLAN complete
+- next_action: optional — integrate with Week-5 experiment docs, git commit, or extend beyond baseline scope (requires new PLAN/DONE scope)
+- model: —
+- tokens_used: 0
+- tokens_budget: —
+- skills_loaded: []

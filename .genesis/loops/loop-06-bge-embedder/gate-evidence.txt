@@ -1,0 +1,26 @@
+L4 independent VERIFY — 2026-08-12
+Verdict: G5 APPROVE — I1 BGE embedder closed
+
+Independent run: 33 passed in 10.53s, exit 0
+
+I1 gate evidence — BUILD 2026-08-12
+Command: python -m pytest tests/ -q
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+
+33 passed in 10.53s
+Exit code: 0
+
+Migration evidence:
+  schema_migrations: 001_initial.sql, 002_bge_384.sql
+  memory.embedding atttypmod: 384
+
+Re-embed evidence (CMIS_EMBEDDER=bge):
+  Re-embedded 3 memories.
+  embedding_model: BAAI/bge-small-en-v1.5
+
+I1 acceptance:
+I1-T1 migration vector(384) — PASS
+I1-T2 re-embed all rows — PASS
+I1-T3 full pytest (deterministic in CI) — PASS
+I1-T4 evening-drink improved (Mumbai filtered) — PASS
+I1-T5 threshold 0.58 documented — PASS

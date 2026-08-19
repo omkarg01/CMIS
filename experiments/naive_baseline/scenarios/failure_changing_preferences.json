@@ -1,0 +1,19 @@
+{
+  "failure_mode": "changing_preferences",
+  "expected_failure_signal": "stale_and_current_preferences_both_retrieved",
+  "user_id": "alice",
+  "session_id": "current",
+  "retrieve_session_id": null,
+  "k": 3,
+  "max_memory_chars": 2000,
+  "seed_memories": [
+    { "user_id": "alice", "session_id": "2024", "text": "I prefer tea every morning" },
+    { "user_id": "alice", "session_id": "2026", "text": "I switched to coffee every morning" }
+  ],
+  "query": "What do I drink in the morning?",
+  "embeddings": {
+    "What do I drink in the morning?": [1.0, 0.0],
+    "I prefer tea every morning": [0.92, 0.08],
+    "I switched to coffee every morning": [0.88, 0.12]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "failure_mode": "contradictory_memories",
+  "expected_failure_signal": "mutually_exclusive_facts_both_injected",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 3,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [
+    "I am vegetarian and never eat meat",
+    "My favorite dinner is grilled steak"
+  ],
+  "query": "What should I eat tonight?",
+  "embeddings": {
+    "What should I eat tonight?": [1.0, 0.0],
+    "I am vegetarian and never eat meat": [0.9, 0.1],
+    "My favorite dinner is grilled steak": [0.85, 0.15]
+  }
+}

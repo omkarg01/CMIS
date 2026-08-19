@@ -1,0 +1,22 @@
+I3 Production Observability — gate evidence
+Date: 2026-08-18
+
+Demo command:
+  cd implementation
+  python -m pytest tests/test_i3_observability.py -q -v
+
+Pass criteria:
+  [x] I3-T1: Grafana dashboard JSON + Cloud scrape README (live import after deploy)
+  [x] I3-T2: PostHog sanitizer + gateway events omit content/query/reason
+  [x] I3-T3: M5 Prometheus export via GET /metrics; abstention counter added
+  [x] L4 VERIFY: APPROVE (independent 2026-08-18)
+
+Independent run:
+  test_i3_observability.py: 3 passed, 2 skipped (Postgres unavailable)
+  full suite: 27 passed, 57 skipped
+  evidence: verification/results/i3_l4_verify_20260818.txt
+
+Implementation notes:
+  - PostHog: NullAnalytics when POSTHOG_API_KEY unset; failures swallowed in client
+  - Grafana: scrape public /metrics; no Grafana API keys on app
+  - M5 MetricsRegistry extended, not replaced

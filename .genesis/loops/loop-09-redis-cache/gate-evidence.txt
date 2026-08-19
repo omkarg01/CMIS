@@ -1,0 +1,19 @@
+I2 Redis Cache Layer — gate evidence
+Date: 2026-08-18
+
+Demo command:
+  docker compose -f implementation/docker-compose.yml up -d redis
+  cd implementation
+  python -m pytest tests/test_i2_redis.py -q -v
+
+Pass criteria:
+  [x] I2-T1: Rate limit shared across two limiter instances (simulates two API replicas)
+  [x] I2-T2: Tenant-scoped Redis keys (acme vs beta isolation)
+  [x] I2-T3: Full suite green with Redis disabled in conftest (in-memory fallback)
+  [x] Context cache hit/miss metrics observable
+  [ ] L4 VERIFY: APPROVE (pending Docker Redis + Postgres run)
+
+Implementation notes:
+  - Redis sliding window via sorted set + Lua script (atomic)
+  - Key namespace: cmis:{tenant_id}:{user_id}:rate:{bucket}
+  - Postgres remains source of truth; Redis is ephemeral cache/limit state

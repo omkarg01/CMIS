@@ -1,0 +1,52 @@
+L4 independent VERIFY — M2 Admission + PII
+Date: 2026-08-12
+Checker: independent session (L4)
+
+## Setup
+docker compose -f implementation/docker-compose.yml up -d
+  → Container cmis-postgres Running
+
+python implementation/scripts/migrate.py
+  → Schema already exists — skipping migrations.
+  → Migrations complete.
+
+## Demo command
+python -m pytest implementation/tests/test_m1_foundation.py implementation/tests/test_m2_admission.py -q -v
+
+## Output
+collected 11 items
+
+tests/test_m1_foundation.py ......                                       [ 54%]
+tests/test_m2_admission.py .....                                         [100%]
+
+============================== 11 passed in 6.43s ==============================
+
+Exit code: 0
+
+## M2 test → criterion mapping
+| Test | Criterion | Result |
+|------|-----------|--------|
+| test_m2_t1_reject_query | M2-T1, D3 C-01 | PASS |
+| test_m2_t2_pii_admitted_and_tagged | M2-T2, ADR-004, D3 F-01 | PASS |
+| test_m2_t3_confidential_hidden_from_general_retrieval | M2-T3, INV-03 | PASS |
+| test_m2_t4_preference_classification | M2-T4, ADR-003 | PASS |
+| test_m2_t5_admission_creates_audit_event | M2-T5 | PASS |
+
+## M1 regression
+6/6 passed — no regression
+
+## Invariant review (M2 scope)
+| ID | Check | Verdict |
+|----|-------|---------|
+| INV-01 | tenant/user scoping unchanged on storage queries | PASS (M1 regression) |
+| INV-02 | dual-write on admit via create_memory | PASS |
+| INV-03 | CONFIDENTIAL excluded from general retrieval | PASS (RetrievalService._apply_privacy_filter) |
+| INV-06 | formation/privacy do not import retrieval/context/ranking | PASS |
+
+## Lint (informational)
+python -m ruff check implementation/
+  → 6 issues (2× E501, 1× I001, 3× F401 unused imports in M2 modules)
+  → non-blocking for M2 functional criteria
+
+## Verdict
+G5: APPROVE — M2 milestone closed

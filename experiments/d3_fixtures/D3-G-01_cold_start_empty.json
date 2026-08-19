@@ -1,0 +1,14 @@
+{
+  "failure_mode": "cold_start",
+  "expected_failure_signal": "empty_store_no_memories_injected",
+  "user_id": "alice",
+  "session_id": "s1",
+  "k": 5,
+  "max_memory_chars": 2000,
+  "store_user_message": false,
+  "seed_memories": [],
+  "query": "What is my favorite color?",
+  "embeddings": {
+    "What is my favorite color?": [1.0, 0.0]
+  }
+}

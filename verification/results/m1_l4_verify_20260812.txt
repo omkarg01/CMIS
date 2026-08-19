@@ -1,0 +1,52 @@
+L4 independent VERIFY — M1 Foundation
+Date: 2026-08-12
+Checker: independent session (L4)
+
+## Setup
+docker compose -f implementation/docker-compose.yml up -d
+  → Container cmis-postgres Running
+
+python implementation/scripts/migrate.py
+  → Connecting to localhost:5433/cmis...
+  → Schema already exists — skipping migrations.
+  → Migrations complete.
+
+## Demo command
+python -m pytest implementation/tests/test_m1_foundation.py -q -v
+
+## Output
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.1.1, pluggy-1.6.0
+rootdir: .../implementation
+collected 6 items
+
+tests/test_m1_foundation.py ......                                       [100%]
+
+============================== 6 passed in 3.49s ==============================
+
+Exit code: 0
+
+## Test → criterion mapping
+| Test | Criterion | Result |
+|------|-----------|--------|
+| test_m1_t1_alice_bob_isolation | M1-T1, D3 E-01, INV-01 | PASS |
+| test_m1_t2_dual_representation_write | M1-T2, ADR-001, INV-02 | PASS |
+| test_m1_t3_cross_tenant_returns_zero | M1-T3, INV-01 | PASS |
+| test_m1_t4_embeddings_searchable | M1-T4 | PASS |
+| test_bulk_embed_search | M1-T4 extended | PASS |
+| test_cosine_helper_matches_pgvector_order | ranking consistency | PASS |
+
+## Invariant review (M1 scope)
+| ID | Check | Verdict |
+|----|-------|---------|
+| INV-01 | tenant_id + user_id required on search/get/count SQL | PASS (repository.py) |
+| INV-02 | Memory + MemoryEvent dual write in create_memory | PASS (single transaction path) |
+| INV-06 | storage/ does not import retrieval/context/ranking | PASS (grep: no matches) |
+
+## Lint (informational)
+python -m ruff check implementation/
+  → 2 × E501 line-too-long (migrate.py:48, embedder.py:56)
+  → non-blocking for M1 functional criteria; note for next loop
+
+## Verdict
+G5: APPROVE — M1 milestone closed

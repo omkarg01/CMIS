@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>Implementation Notes — CMIS (rolling state)</title>
+
+<style>
+
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --ink:#e6edf3; --mut:#8b949e;
+
+          --ok:#2ea043; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
+
+  *{box-sizing:border-box;}
+
+  body{margin:0;background:var(--bg);color:var(--ink);
+
+       font:15px/1.55 ui-sans-serif,-apple-system,Segoe UI,Roboto,sans-serif;}
+
+  .wrap{max-width:920px;margin:0 auto;padding:32px 24px 80px;}
+
+  h1{font-size:24px;margin:0 0 4px;}
+
+  h2{font-size:17px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+
+  .sub{color:var(--mut);margin:0 0 20px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0;}
+
+  .live{border-left:3px solid var(--ok);}
+
+  .wip{border-left:3px solid var(--warn);}
+
+  code{background:#1f2630;padding:1px 6px;border-radius:5px;font-size:13px;}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+
+  th{color:var(--mut);font-weight:600;}
+
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);}
+
+  .pill.live{color:var(--ok);border-color:var(--ok);} .pill.wip{color:var(--warn);border-color:var(--warn);} .pill.gone{color:var(--bad);border-color:var(--bad);}
+
+  .note{color:var(--mut);font-size:13px;}
+
+  ul{margin:6px 0;padding-left:20px;} li{margin:3px 0;}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+
+
+
+  <h1>Implementation Notes — CMIS</h1>
+
+  <p class="sub"><b>Rolling source of truth for what is LIVE.</b> Read on every session start.
+
+     Last updated: <code>2026-08-14</code> · by: <code>M7 LLM chat L4 APPROVE</code></p>
+
+
+
+  <div class="card live">
+
+    <b>Status:</b> M7 LLM chat L4 APPROVE · I1 + I4 + M6 + M7 complete<br>
+
+    <b>Active loop:</b> NONE · <b>Next:</b> I2 Redis (`loop-09-redis-cache`)
+
+  </div>
+
+
+
+  <h2>What is actually built &amp; live</h2>
+
+  <div class="card live">
+
+    <table>
+
+      <thead><tr><th>Capability</th><th>Where</th><th>Status</th><th>Verified by</th></tr></thead>
+
+      <tbody>
+
+        <tr><td>Postgres + pgvector storage; dual-write Memory + MemoryEvent</td><td><code>storage/repository.py</code>, <code>migrations/001_initial.sql</code></td><td><span class="pill live">live</span></td><td>M1 L4 · 6/6 pytest</td></tr>
+
+        <tr><td>Tenant-scoped semantic retrieval (cosine / pgvector)</td><td><code>retrieval/service.py</code></td><td><span class="pill live">live</span></td><td>M1 L4 · M1-T1–T4</td></tr>
+
+        <tr><td>Admission gate — query/filler rejection, memory type classification</td><td><code>formation/extraction.py</code>, <code>formation/admission.py</code></td><td><span class="pill live">live</span></td><td>M2 L4 · M2-T1, T4, T5</td></tr>
+
+        <tr><td>PII scan at admission; CONFIDENTIAL tagging (ADR-004 Layer 1)</td><td><code>privacy/pii.py</code></td><td><span class="pill live">live</span></td><td>M2 L4 · M2-T2</td></tr>
+
+        <tr><td>Retrieval privacy filter — CONFIDENTIAL excluded unless explicit secret query (Layer 2)</td><td><code>retrieval/service.py</code></td><td><span class="pill live">live</span></td><td>M2 L4 · M2-T3</td></tr>
+
+        <tr><td>Multi-signal ranking + relevance threshold abstention (ADR-002)</td><td><code>ranking/ranker.py</code></td><td><span class="pill live">live</span></td><td>M3 L4 · M3-T1, T2, T4</td></tr>
+
+        <tr><td>Context construction with char/token budget + overflow (D3 D-01)</td><td><code>context/builder.py</code>, <code>context/service.py</code></td><td><span class="pill live">live</span></td><td>M3 L4 · M3-T3, T5</td></tr>
+
+        <tr><td>Context failsafe re-scan for PII (ADR-004 Layer 3)</td><td><code>context/builder.py</code> <code>_apply_failsafe_filter</code></td><td><span class="pill live">live</span></td><td>M3 L4 · code review</td></tr>
+
+        <tr><td>Conflict resolution + supersession (ADR-005)</td><td><code>conflict/</code>, admission integration</td><td><span class="pill live">live</span></td><td>M4 L4 · M4-T1–T3</td></tr>
+
+        <tr><td>Lifecycle decay / expiration jobs</td><td><code>lifecycle/jobs.py</code></td><td><span class="pill live">live</span></td><td>M4 L4 · M4-T5</td></tr>
+
+        <tr><td>Tracing, metrics, audit provenance</td><td><code>observability/</code>, <code>admin/gateway.py</code></td><td><span class="pill live">live</span></td><td>M5 L4 · M5-T3/T5</td></tr>
+
+        <tr><td>GDPR hard delete + erasure</td><td><code>admin/erasure.py</code></td><td><span class="pill live">live</span></td><td>M5 L4 · M5-T2</td></tr>
+
+        <tr><td>Structured API errors + rate limiting</td><td><code>admin/errors.py</code>, <code>admin/rate_limit.py</code></td><td><span class="pill live">live</span></td><td>M5 L4 · M5-T4</td></tr>
+
+        <tr><td>BGE production embedder (I1) — <code>BAAI/bge-small-en-v1.5</code>, vector(384), threshold 0.58</td><td><code>embedder.py</code>, <code>migrations/002_bge_384.sql</code>, <code>scripts/reembed_memories.py</code></td><td><span class="pill live">live</span></td><td>I1 L4 · 33/33 pytest</td></tr>
+
+        <tr><td>Hybrid retrieval pipeline (I4) — fuzzy normalize, FTS+RRF, rerank stub</td><td><code>retrieval/</code>, <code>formation/normalize.py</code>, <code>migrations/003_fts_bm25.sql</code></td><td><span class="pill live">live</span></td><td>I4 L4 · 45/45 pytest</td></tr>
+
+        <tr><td>JWT auth at HTTP boundary (M6) — Bearer on <code>/api/*</code>, scope from claims</td><td><code>api/auth.py</code>, <code>api/server.py</code>, <code>frontend/src/api.ts</code></td><td><span class="pill live">live</span></td><td>M6 L4 · 52/52 pytest</td></tr>
+
+        <tr><td>LLM chat orchestration (M7) — <code>POST /api/chat</code>, stage 6 pipeline, mock LLM in CI</td><td><code>chat/</code>, <code>api/server.py</code>, <code>frontend/src/App.tsx</code></td><td><span class="pill live">live</span></td><td>M7 L4 · 59/59 pytest</td></tr>
+
+        <tr><td>HTTP API deployment</td><td><code>api/server.py</code>, Vite console</td><td><span class="pill live">live</span></td><td>M6/M7 L4 · FastAPI + JWT + chat</td></tr>
+
+      </tbody>
+
+    </table>
+
+    <p class="note">Full regression: <code>pytest tests/ -q</code> → 59 passed. M7 chat: see <code>loops/loop-08-m7-llm-chat/verify-summary.md</code>.</p>
+
+  </div>
+
+
+
+  <h2>Decisions that constrain new work</h2>
+
+  <div class="card">
+
+    <ul>
+
+      <li><code>D5-001</code> — Postgres + pgvector for M1–M5; see <code>decisions/D5-001-implementation-stack.md</code></li>
+
+      <li><code>D5-002</code> — Project-level <code>.genesis/</code> (not naive_baseline copy); see <code>decisions/D5-002-genesis-spine-location.md</code></li>
+
+      <li>Design ADRs in <code>design/decision_records/ADR-001</code> through <code>ADR-005</code> — binding for implementation</li>
+
+      <li>M2: ADR-004 ADMIT+TAG for PII; Layer 2 retrieval filter + Layer 3 context failsafe</li>
+
+      <li>M3: ADR-002 weights α_sim=0.6, α_imp=0.3, α_rec=0.1; relevance threshold 0.3 (deterministic) / 0.58 (BGE, I1)</li>
+
+    </ul>
+
+  </div>
+
+
+
+  <h2>Deviations from plan (append-only)</h2>
+
+  <div class="card">
+
+    <table>
+
+      <thead><tr><th>Date</th><th>Milestone</th><th>Planned</th><th>Actual</th><th>Reason</th><th>Invariant impact</th></tr></thead>
+
+      <tbody>
+
+        <tr><td>2026-08-12</td><td>Genesis</td><td>SQLite + local index (D5-001 v1)</td><td>Postgres + pgvector (D5-001 v2)</td><td>User direction; align with D4 structured persistence</td><td>none — tenant isolation unchanged</td></tr>
+
+        <tr><td>2026-08-12</td><td>M3</td><td>Token budget primary</td><td>Char budget in tests (<code>max_chars</code>); token estimate via len/4</td><td>Simpler deterministic overflow in integration tests</td><td>none — D3 D-01 satisfied</td></tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+
+  <h2>Session restart checklist</h2>
+
+  <div class="card">
+
+    <ol>
+
+      <li>Read <code>checkpoints/CURRENT.md</code></li>
+
+      <li>Read this file</li>
+
+      <li>Read <code>plan.md</code> active milestone (M4)</li>
+
+      <li>Run G0 Existence Pre-Flight before any BUILD</li>
+
+      <li>Run demo command; paste exit code into checkpoint</li>
+
+    </ol>
+
+  </div>
+
+
+
+</div>
+
+</body>
+
+</html>
+
+

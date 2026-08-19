@@ -1,0 +1,16 @@
+{
+  "user_id": "alice",
+  "session_id": "smoke",
+  "k": 3,
+  "max_memory_chars": 80,
+  "seed_memories": [
+    "I prefer tea over coffee in the morning",
+    "My favorite hobby is hiking on weekends"
+  ],
+  "query": "What drink do I like?",
+  "embeddings": {
+    "What drink do I like?": [1.0, 0.0],
+    "I prefer tea over coffee in the morning": [0.95, 0.05],
+    "My favorite hobby is hiking on weekends": [0.0, 1.0]
+  }
+}

@@ -1,0 +1,16 @@
+Loop 1 — M1 Foundation — Gate evidence
+Date: 2026-08-12
+
+G4 (BUILD): pytest 6/6 passed (maker, port 5433)
+G5 (L4 VERIFY): pytest 6/6 passed (independent, 3.49s)
+
+Demo: python -m pytest implementation/tests/test_m1_foundation.py -q -v
+Exit code: 0
+
+Tests:
+  test_m1_t2_dual_representation_write PASSED
+  test_m1_t1_alice_bob_isolation PASSED
+  test_m1_t3_cross_tenant_returns_zero PASSED
+  test_m1_t4_embeddings_searchable PASSED
+  test_bulk_embed_search PASSED
+  test_cosine_helper_matches_pgvector_order PASSED

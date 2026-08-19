@@ -1,0 +1,22 @@
+L4 independent VERIFY — 2026-08-14
+Verdict: G5 APPROVE — M6 JWT auth closed
+
+Independent run: 52 passed in 8.45s, exit 0
+M6 slice: 6 passed in 2.87s, exit 0
+
+M6 gate evidence — BUILD 2026-08-14
+Command: python -m pytest tests/test_m6_auth.py -q
+DATABASE_URL=postgresql://cmis:cmis@localhost:5433/cmis
+CMIS_AUTH_DISABLED=0 (per-test fixture)
+
+6 passed in 2.87s
+Exit code: 0
+
+M6 acceptance:
+M6-T1 missing token → 401 — PASS
+M6-T1 /health public — PASS
+M6-T2 cross-tenant isolation — PASS
+M6-T3 body tenant mismatch → 403 — PASS
+M6-T3 query tenant mismatch → 403 — PASS
+auth-disabled backward compat — PASS
+full regression 52/52 — PASS
