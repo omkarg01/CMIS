@@ -15,7 +15,7 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    rootDir: Week-5/project/implementation
+    rootDir: implementation
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
